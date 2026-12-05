@@ -11,36 +11,6 @@
   },
   "exams": [
     {
-      "id": "UPSI_PyQs_BY_Anuj_Pandey",
-      "title": "UPSI PyQs BY [Anuj Pandey 🔥]",
-      "category": "UP SI",
-      "icon": "📚",
-      "color": "#2563eb",
-      "description": "UPSI PyQs BY [Anuj Pandey 🔥] Subject-wise & Chapter Tests",
-      "subjects": [
-        {
-          "id": "UPSI_2021_PYP",
-          "title": "UPSI 2021 PYP",
-          "icon": "📘",
-          "tests": [
-            {
-              "id": "UPSI_PyQs_BY_Anuj_Pandey__UPSI_2021_PYP__UP_Police_SI_Official_PYP_Held_On_17_Nov_2021_Shift_1_.html",
-              "type": "html",
-              "title": "MOCK MARG — Mock Test",
-              "fileName": "UP_Police_SI_Official_PYP_Held_On_17_Nov_2021_Shift_1_.html",
-              "path": "tests/UPSI_PyQs_BY_Anuj_Pandey/UPSI_2021_PYP/UP_Police_SI_Official_PYP_Held_On_17_Nov_2021_Shift_1_.html",
-              "questions": "",
-              "duration": "",
-              "marks": "",
-              "language": "Hindi / Eng",
-              "isNew": true,
-              "addedAt": "2026-12-05"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "RRB_NTPC_Selection_Express_Mock",
       "title": "RRB NTPC Selection Express Mock",
       "category": "RRB NTPC Railway Exams",
@@ -2589,5 +2559,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-05T23:21:47.400Z"
+  "updatedAt": "2026-12-05T23:22:45.388Z"
 }
