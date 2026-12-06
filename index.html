@@ -896,6 +896,16 @@
     </div>
   </div>
 
+  <!-- Attempt History Bottom Sheet -->
+  <div class="tp-share-overlay" id="tpAttemptOverlay" onclick="closeAttemptHistory(event)">
+    <div class="tp-share-sheet" onclick="event.stopPropagation()">
+      <div class="tp-share-handle"></div>
+      <div class="tp-share-testname" id="tpAttemptTestName">Attempt History</div>
+      <div class="tp-share-sub">All your attempts on this test</div>
+      <div id="tpAttemptContent"></div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // PER-STUDENT ISOLATED STORAGE KEYS & GLOBAL STATE
@@ -2651,6 +2661,186 @@
       document.getElementById('tpShareOverlay').classList.remove('show');
     }
 
+    // ============================================================
+    // ATTEMPT HISTORY PANEL (Opens from test card — no re-attempt needed)
+    // ============================================================
+    function openAttemptHistory(testId, testTitle) {
+      const p = getProgress();
+      const data = p[testId];
+      if (!data || !data.attempts || data.attempts.length < 1) {
+        showToast('📊 Is test ka koi attempt history nahi hai');
+        return;
+      }
+      const overlay = document.getElementById('tpAttemptOverlay');
+      document.getElementById('tpAttemptTestName').textContent = testTitle;
+      document.getElementById('tpAttemptContent').innerHTML = buildAttemptHistoryHTML(testId, data.attempts);
+      overlay.classList.add('show');
+      loadAttemptQuestions(testId);
+    }
+
+    function closeAttemptHistory(e) {
+      if (e && e.target !== document.getElementById('tpAttemptOverlay')) return;
+      document.getElementById('tpAttemptOverlay').classList.remove('show');
+    }
+
+    function buildAttemptHistoryHTML(testId, attempts) {
+      const latest = attempts[attempts.length - 1];
+      let selectedAttempt = latest;
+      try { selectedAttempt = attempts.find(a => a.attempt === parseInt(localStorage.getItem('tp_selected_attempt_' + testId) || '0', 10)) || latest; } catch {}
+
+      // Attempt selector buttons
+      const selectorBtns = attempts.map(a => {
+        const isActive = a.attempt === selectedAttempt.attempt;
+        return `<button class="chip ${isActive ? 'active' : ''}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;flex:1;min-width:80px;" onclick="tpSelectAttempt('${escapeHtml(testId)}',${a.attempt})">
+          <span style="font-size:11px;font-weight:700;">Attempt ${a.attempt}</span>
+          <span style="font-size:16px;font-weight:900;color:${isActive ? '#fff' : 'var(--primary)'};">${a.score}</span>
+          <span style="font-size:9px;opacity:0.8;">${a.correct}C ${a.wrong}W</span>
+        </button>`;
+      }).join('');
+
+      // Delta from previous attempt
+      let deltaHtml = '';
+      if (selectedAttempt.attempt > 1) {
+        const prev = attempts[selectedAttempt.attempt - 2];
+        if (prev) {
+          const diff = selectedAttempt.score - prev.score;
+          if (diff > 0) deltaHtml = `<div style="text-align:center;font-size:12px;font-weight:700;color:var(--green);padding:4px;">↑ +${diff} from Attempt ${selectedAttempt.attempt - 1}</div>`;
+          else if (diff < 0) deltaHtml = `<div style="text-align:center;font-size:12px;font-weight:700;color:var(--red);padding:4px;">↓ ${diff} from Attempt ${selectedAttempt.attempt - 1}</div>`;
+          else deltaHtml = `<div style="text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:4px;">Same as Attempt ${selectedAttempt.attempt - 1}</div>`;
+        }
+      }
+
+      // Question analysis — load test JSON then render
+      const testEntry = getAllTestsFlat().find(r => r.test.id === testId);
+      let questionHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">⏳ Questions load ho rahe hain...</div>';
+      if (testEntry && testEntry.test.path) {
+        questionHTML = `<div id="tpAttemptQuestions" data-testpath="${escapeHtml(testEntry.test.path)}" data-testid="${escapeHtml(testId)}">⏳ Questions load ho rahe hain...</div>`;
+      } else {
+        questionHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Test data available nahi hai</div>';
+      }
+
+      return `
+        <div style="margin-bottom:14px;">
+          <div class="chips-row" style="margin-bottom:8px;">${selectorBtns}</div>
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:13px;font-weight:700;">
+                ${selectedAttempt.attempt === 1 ? '⭐ First Attempt' : `Attempt #${selectedAttempt.attempt}`}
+              </span>
+              <span style="font-size:11px;color:var(--muted);">${new Date(selectedAttempt.timestamp).toLocaleString('hi-IN')}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;">
+              <div><div style="font-size:18px;font-weight:900;color:var(--primary);">${selectedAttempt.score}</div><div style="font-size:9px;color:var(--muted);">Score</div></div>
+              <div><div style="font-size:18px;font-weight:900;color:var(--green);">${selectedAttempt.correct}</div><div style="font-size:9px;color:var(--muted);">Correct</div></div>
+              <div><div style="font-size:18px;font-weight:900;color:var(--red);">${selectedAttempt.wrong}</div><div style="font-size:9px;color:var(--muted);">Wrong</div></div>
+              <div><div style="font-size:18px;font-weight:900;color:var(--muted);">${selectedAttempt.skipped || 0}</div><div style="font-size:9px;color:var(--muted);">Skip</div></div>
+            </div>
+            ${deltaHtml}
+          </div>
+        </div>
+        <div style="font-size:13px;font-weight:800;color:var(--primary);margin-bottom:8px;">📝 Question Analysis</div>
+        <div class="chips-row" style="margin-bottom:10px;">
+          <button class="chip active" onclick="tpAttemptFilter('all','${escapeHtml(testId)}')">All</button>
+          <button class="chip" onclick="tpAttemptFilter('c','${escapeHtml(testId)}')">✓ Correct</button>
+          <button class="chip" onclick="tpAttemptFilter('w','${escapeHtml(testId)}')">✗ Wrong</button>
+          <button class="chip" onclick="tpAttemptFilter('u','${escapeHtml(testId)}')">○ Skipped</button>
+        </div>
+        ${questionHTML}
+      `;
+    }
+
+    function tpSelectAttempt(testId, attemptNum) {
+      try { localStorage.setItem('tp_selected_attempt_' + testId, String(attemptNum)); } catch {}
+      const p = getProgress();
+      const data = p[testId];
+      if (!data || !data.attempts) return;
+      document.getElementById('tpAttemptContent').innerHTML = buildAttemptHistoryHTML(testId, data.attempts);
+      loadAttemptQuestions(testId);
+    }
+
+    function tpAttemptFilter(filter, testId) {
+      document.querySelectorAll('#tpAttemptContent .chips-row .chip').forEach(el => {
+        if (el.textContent.includes('All') || el.textContent.includes('Correct') || el.textContent.includes('Wrong') || el.textContent.includes('Skipped')) {
+          el.classList.remove('active');
+        }
+      });
+      event.target.classList.add('active');
+      try { localStorage.setItem('tp_attempt_filter_' + testId, filter); } catch {}
+      renderAttemptQuestions(testId, filter);
+    }
+
+    async function loadAttemptQuestions(testId) {
+      const container = document.getElementById('tpAttemptQuestions');
+      if (!container) return;
+      const testPath = container.dataset.testpath;
+      try {
+        const rawText = await fetchTestContentWithFallback(testPath);
+        const payload = JSON.parse(rawText);
+        const p = getProgress();
+        const data = p[testId];
+        if (!data || !data.attempts) return;
+        const selectedAttemptNum = parseInt(localStorage.getItem('tp_selected_attempt_' + testId) || '0', 10);
+        const attempt = data.attempts.find(a => a.attempt === selectedAttemptNum) || data.attempts[data.attempts.length - 1];
+        const filter = localStorage.getItem('tp_attempt_filter_' + testId) || 'all';
+        renderAttemptQuestionsData(payload, attempt, filter, testId);
+      } catch(e) {
+        container.innerHTML = '<div style="text-align:center;color:var(--red);font-size:13px;padding:16px;">❌ Test data load nahi ho paya</div>';
+      }
+    }
+
+    function renderAttemptQuestions(testId, filter) {
+      const container = document.getElementById('tpAttemptQuestions');
+      if (!container) return;
+      const testPath = container.dataset.testpath;
+      // Re-render from stored data if available, else reload
+      if (container.dataset.loaded === '1') {
+        renderAttemptQuestionsData(container._payload, container._attempt, filter, testId);
+      } else {
+        loadAttemptQuestions(testId);
+      }
+    }
+
+    function renderAttemptQuestionsData(payload, attempt, filter, testId) {
+      const container = document.getElementById('tpAttemptQuestions');
+      if (!container) return;
+      const qs = payload.questions || [];
+      const diagrams = payload.diagrams || {};
+      const savedMap = getSavedQuestions();
+      let html = '';
+      qs.forEach((q, idx) => {
+        const userAns = attempt.answers[idx];
+        let st = 'u';
+        if (q.a === null || q.a === undefined) st = 'x';
+        else if (userAns === undefined || userAns === null) st = 'u';
+        else if (userAns === q.a) st = 'c';
+        else st = 'w';
+        if (filter !== 'all' && filter !== st) return;
+        const badge = st === 'c'
+          ? '<span style="color:var(--green);font-weight:800;font-size:12px;">✅ Correct</span>'
+          : (st === 'w' ? '<span style="color:var(--red);font-weight:800;font-size:12px;">❌ Wrong</span>' : '<span style="color:var(--muted);font-weight:700;font-size:12px;">⚪ Skipped</span>');
+        const opts = ['A','B','C','D','E'];
+        const optsHtml = (q.o || []).map((opt, i) => {
+          let bg = 'var(--surface-2)', bd = 'var(--border)';
+          if (i === q.a) { bg = 'var(--green-soft)'; bd = 'var(--green)'; }
+          else if (i === userAns && userAns !== q.a) { bg = 'var(--red-soft)'; bd = 'var(--red)'; }
+          return `<div style="padding:9px 12px;border-radius:9px;border:1.5px solid ${bd};background:${bg};margin-bottom:6px;font-size:14px;"><b>${opts[i]}.</b> ${renderBilingualOpt(q, i, diagrams)}</div>`;
+        }).join('');
+        html += `<div class="admin-card" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div><b>Q.${idx+1}</b> &nbsp; ${badge}</div>
+          </div>
+          <div class="cbt-stem" style="font-size:15px;">${renderBilingualStem(q, diagrams)}</div>
+          ${optsHtml}
+          <div class="cbt-exp">${renderBilingualExp(q, diagrams)}</div>
+        </div>`;
+      });
+      if (!html) html = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Is filter mein koi question nahi hai</div>';
+      container.innerHTML = html;
+      container.dataset.loaded = '1';
+      container._payload = payload;
+      container._attempt = attempt;
+    }
+
     function shareToTelegram() {
       if (!tpShareTest) return;
       const link = buildShareLink(tpShareTest.testId);
@@ -3785,6 +3975,7 @@
             <button class="done-toggle ${isDone ? 'is-done' : ''}" onclick="toggleComplete('${escapeHtml(test.id)}')">
               ${isDone ? '✅ Completed' : '○ Mark Done'}
             </button>
+            ${(st.attemptCount && st.attemptCount > 0) ? `<button class="done-toggle" title="Attempt History" onclick="event.stopPropagation();openAttemptHistory('${escapeHtml(test.id)}','${escapeHtml(test.title)}')">📊 Attempts (${st.attemptCount})</button>` : ''}
             <button class="start-btn" onclick="launchTest('${escapeHtml(test.id)}')">
               ${isDone ? 'Re-attempt ↻' : 'Start Test ▶'}
             </button>
