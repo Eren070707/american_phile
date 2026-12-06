@@ -2774,8 +2774,14 @@
       if (!container) return;
       const testPath = container.dataset.testpath;
       try {
-        const rawText = await fetchTestContentWithFallback(testPath);
-        const payload = JSON.parse(rawText);
+        // 1. First try in-memory cache (test was already played this session)
+        let payload = inMemoryData[testId];
+        // 2. Fallback: network fetch
+        if (!payload) {
+          const rawText = await fetchTestContentWithFallback(testPath);
+          payload = JSON.parse(rawText);
+          inMemoryData[testId] = payload;
+        }
         const p = getProgress();
         const data = p[testId];
         if (!data || !data.attempts) return;
