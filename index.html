@@ -4065,8 +4065,16 @@
       const attemptNum = (p[testId].attemptCount || 0) + 1;
       p[testId].attemptCount = attemptNum;
       if (!p[testId].attempts) p[testId].attempts = [];
-      // Store answers snapshot (array of selected option idx or null for skipped)
-      const ansSnapshot = (typeof CBT !== 'undefined' && CBT && CBT.ans) ? CBT.ans.map(a => (a === undefined ? null : a)) : [];
+      // Store answers snapshot as array indexed by question position (null for skipped)
+      let ansSnapshot = [];
+      if (typeof CBT !== 'undefined' && CBT && CBT.ans && CBT.payload && CBT.payload.questions) {
+        const totalQs = CBT.payload.questions.length;
+        ansSnapshot = new Array(totalQs).fill(null);
+        Object.keys(CBT.ans).forEach(idx => {
+          const numIdx = parseInt(idx, 10);
+          if (!isNaN(numIdx) && numIdx < totalQs) ansSnapshot[numIdx] = CBT.ans[idx];
+        });
+      }
       p[testId].attempts.push({
         attempt: attemptNum,
         correct: correct || 0,
@@ -4409,6 +4417,7 @@
         curPos: 0,
         secondsLeft: 0,
         viewAttempt: null,        // attempt number currently being analyzed (null = current)
+        viewAns: {},              // answers of the attempt being viewed
         totalSeconds: 0,
         timerId: null,
         solFilter: 'all',
