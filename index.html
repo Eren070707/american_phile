@@ -2783,9 +2783,29 @@
         } catch {}
         // 2. In-memory cache (test played this session)
         if (!payload) payload = inMemoryData[testId];
-        // 3. Network fetch (last resort)
+        // 3. Direct raw.githubusercontent.com fetch (bypasses service worker — cross-origin)
         if (!payload) {
-          const rawText = await fetchTestContentWithFallback(testPath, 15000);
+          try {
+            // Derive owner/repo from current GitHub Pages URL
+            let pubOwner = '', pubRepo = '', pubBranch = 'main';
+            if (location.hostname.endsWith('.github.io')) {
+              pubOwner = location.hostname.replace(/\.github\.io$/i, '');
+              const segs = location.pathname.split('/').filter(Boolean);
+              if (segs.length > 0) pubRepo = segs[0];
+            }
+            if (pubOwner && pubRepo) {
+              const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(pubOwner)}/${encodeURIComponent(pubRepo)}/${encodeURIComponent(pubBranch)}/${testPath}?t=${Date.now()}`;
+              const r = await fetchWithTimeout(rawUrl, { cache: 'no-store' }, 20000);
+              if (r.ok) {
+                const txt = await r.text();
+                payload = JSON.parse(txt);
+              }
+            }
+          } catch {}
+        }
+        // 4. fetchTestContentWithFallback (final network fallback)
+        if (!payload) {
+          const rawText = await fetchTestContentWithFallback(testPath, 20000);
           payload = JSON.parse(rawText);
           // Save to localStorage for next time
           try {
@@ -4205,6 +4225,11 @@
             const rawText = await fetchTestContentWithFallback(found.test.path);
             payload = JSON.parse(rawText);
             inMemoryData[testId] = payload;
+            // Save to localStorage so attempt history can access it without network fetch
+            try {
+              const compact = { questions: payload.questions || [], diagrams: payload.diagrams || {}, title: payload.title || '' };
+              localStorage.setItem('tp_attempt_questions_' + testId, JSON.stringify(compact));
+            } catch {}
           }
           openNativeCbtEngine(found.exam, found.subject, found.test, payload);
         } catch (err) {
