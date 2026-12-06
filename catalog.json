@@ -35,6 +35,58 @@
               "language": "Hindi / Eng",
               "isNew": true,
               "addedAt": "2026-12-06"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_test_02.json",
+              "type": "smart-json",
+              "title": "Up PGT Physics Test -02",
+              "fileName": "pgt_physics_test_02.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_test_02.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-06"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_test_03.json",
+              "type": "smart-json",
+              "title": "Up PGT Physics Test -03",
+              "fileName": "pgt_physics_test_03.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_test_03.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-06"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_test_04.json",
+              "type": "smart-json",
+              "title": "Up PGT Physics Test -04",
+              "fileName": "pgt_physics_test_04.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_test_04.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-06"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_test_05.json",
+              "type": "smart-json",
+              "title": "Up PGT Physics Test -05",
+              "fileName": "pgt_physics_test_05.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_test_05.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-06"
             }
           ]
         }
@@ -2589,5 +2641,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-06T08:19:29.865Z"
+  "updatedAt": "2026-12-06T09:33:21.227Z"
 }
