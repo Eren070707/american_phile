@@ -2812,18 +2812,24 @@
       const qs = payload.questions || [];
       const diagrams = payload.diagrams || {};
       const savedMap = getSavedQuestions();
+      // If this attempt has no answer data (recorded before answer-save fix), show all questions with N/A badge
+      const hasAnswers = attempt && attempt.answers && attempt.answers.length > 0;
       let html = '';
+      if (!hasAnswers) {
+        html += '<div style="text-align:center;color:var(--muted);font-size:12px;padding:8px 0 12px;border-bottom:1px solid var(--border);margin-bottom:10px;">ℹ️ Is attempt ke answers save nahi hue the. Sabhi questions neeche dikh rahe hain.</div>';
+      }
       qs.forEach((q, idx) => {
-        const userAns = attempt.answers[idx];
+        const userAns = attempt.answers ? attempt.answers[idx] : undefined;
         let st = 'u';
-        if (q.a === null || q.a === undefined) st = 'x';
+        if (!hasAnswers) st = 'x';
+        else if (q.a === null || q.a === undefined) st = 'x';
         else if (userAns === undefined || userAns === null) st = 'u';
         else if (userAns === q.a) st = 'c';
         else st = 'w';
-        if (filter !== 'all' && filter !== st) return;
+        if (hasAnswers && filter !== 'all' && filter !== st) return;
         const badge = st === 'c'
           ? '<span style="color:var(--green);font-weight:800;font-size:12px;">✅ Correct</span>'
-          : (st === 'w' ? '<span style="color:var(--red);font-weight:800;font-size:12px;">❌ Wrong</span>' : '<span style="color:var(--muted);font-weight:700;font-size:12px;">⚪ Skipped</span>');
+          : (st === 'w' ? '<span style="color:var(--red);font-weight:800;font-size:12px;">❌ Wrong</span>' : (st === 'x' && !hasAnswers ? '<span style="color:var(--muted);font-weight:700;font-size:12px;">⚪ N/A</span>' : '<span style="color:var(--muted);font-weight:700;font-size:12px;">⚪ Skipped</span>'));
         const opts = ['A','B','C','D','E'];
         const optsHtml = (q.o || []).map((opt, i) => {
           let bg = 'var(--surface-2)', bd = 'var(--border)';
@@ -2840,7 +2846,7 @@
           <div class="cbt-exp">${renderBilingualExp(q, diagrams)}</div>
         </div>`;
       });
-      if (!html) html = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Is filter mein koi question nahi hai</div>';
+      if (!html) html = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">🔍 Is filter mein koi question nahi hai. "All" filter select karke dekhen.</div>';
       container.innerHTML = html;
       container.dataset.loaded = '1';
       container._payload = payload;
