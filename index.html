@@ -4046,7 +4046,7 @@
       }
     });
 
-    function recordCompletedScore(testId, score, maxScore, accuracy) {
+    function recordCompletedScore(testId, score, maxScore, accuracy, correct, wrong, skipped) {
       const p = getProgress();
       p[testId] = p[testId] || {};
       p[testId].completed = true;
@@ -4058,6 +4058,28 @@
           p[testId].accuracy = accuracy;
         }
       }
+      // Attempt history (additive — does not affect existing fields)
+      if (typeof correct === 'number') p[testId].correct = correct;
+      if (typeof wrong === 'number') p[testId].wrong = wrong;
+      if (typeof skipped === 'number') p[testId].skipped = skipped;
+      const attemptNum = (p[testId].attemptCount || 0) + 1;
+      p[testId].attemptCount = attemptNum;
+      if (!p[testId].attempts) p[testId].attempts = [];
+      // Store answers snapshot (array of selected option idx or null for skipped)
+      const ansSnapshot = (typeof CBT !== 'undefined' && CBT && CBT.ans) ? CBT.ans.map(a => (a === undefined ? null : a)) : [];
+      p[testId].attempts.push({
+        attempt: attemptNum,
+        correct: correct || 0,
+        wrong: wrong || 0,
+        skipped: skipped || 0,
+        score: score,
+        maxScore: maxScore,
+        accuracy: accuracy,
+        timestamp: Date.now(),
+        answers: ansSnapshot
+      });
+      // Keep attempts array bounded to last 20 to avoid localStorage bloat
+      if (p[testId].attempts.length > 20) p[testId].attempts = p[testId].attempts.slice(-20);
       saveProgress(p);
       updateStreak(true);
       try { submitLeaderboardScore(); } catch (e) {}
@@ -4386,6 +4408,7 @@
         review: {},               // origQIdx -> bool
         curPos: 0,
         secondsLeft: 0,
+        viewAttempt: null,        // attempt number currently being analyzed (null = current)
         totalSeconds: 0,
         timerId: null,
         solFilter: 'all',
@@ -4693,7 +4716,7 @@
         let correct = 0, wrong = 0, skipped = 0;
         const statuses = {};
         qs.forEach((q, idx) => {
-          const a = CBT.ans[idx];
+          const a = getEffectiveAns(idx);
           if (q.a === null || q.a === undefined) { statuses[idx] = 'x'; }
           else if (a === undefined) { skipped++; statuses[idx] = 'u'; }
           else if (a === q.a) { correct++; statuses[idx] = 'c'; }
@@ -4726,6 +4749,8 @@
 
             ${renderCbtLeaderboardPanel()}
 
+            ${renderAttemptHistoryPanel(CBT.testMeta.id)}
+
             <div style="display:flex;gap:8px;margin-bottom:14px;">
               <button class="btn-block" onclick="CBT.stage='setup';renderCbtOverlay();">🔄 Re-attempt / Practice Mode</button>
             </div>
@@ -4742,7 +4767,7 @@
                 const st = statuses[origIdx];
                 if (CBT.solFilter !== 'all' && CBT.solFilter !== st) return '';
                 const q = qs[origIdx];
-                const userAns = CBT.ans[origIdx];
+                const userAns = getEffectiveAns(origIdx);
                 const optOrder = CBT.optOrders[origIdx];
                 const qUid = `${CBT.testMeta.id}__${q.id || origIdx}`;
                 const isSavedQ = !!savedMap[qUid];
@@ -4786,6 +4811,84 @@
       if (!CBT) return;
       CBT.ans[origIdx] = origOptIdx;
       renderCbtOverlay();
+    }
+
+    // ============================================================
+    // ATTEMPT HISTORY PANEL (Additive — shows on result screen)
+    // ============================================================
+    function renderAttemptHistoryPanel(testId) {
+      try {
+        const p = getProgress();
+        const data = p[testId];
+        if (!data || !data.attempts || data.attempts.length < 1) return '';
+
+        const attempts = data.attempts;
+        const latest = attempts[attempts.length - 1];
+        const viewAttempt = CBT.viewAttempt || latest.attempt;
+        const selectedAttempt = attempts.find(a => a.attempt === viewAttempt) || latest;
+
+        // Build attempt selector buttons
+        const selectorBtns = attempts.map(a => {
+          const isActive = a.attempt === viewAttempt;
+          const isFirst = a.attempt === 1;
+          const badge = isFirst ? '⭐ First' : (a.attempt === latest.attempt ? 'Latest' : `#${a.attempt}`);
+          return `<button class="chip ${isActive ? 'active' : ''}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;" onclick="CBT.viewAttempt=${a.attempt};renderCbtOverlay()">
+            <span style="font-size:11px;font-weight:700;">Attempt ${a.attempt}</span>
+            <span style="font-size:15px;font-weight:900;color:${isActive ? '#fff' : 'var(--primary)'};">${a.score}</span>
+            <span style="font-size:9px;opacity:0.8;">${a.correct}C ${a.wrong}W</span>
+          </button>`;
+        }).join('');
+
+        // Compute delta from previous attempt
+        let deltaHtml = '';
+        if (selectedAttempt.attempt > 1) {
+          const prev = attempts[selectedAttempt.attempt - 2];
+          if (prev) {
+            const diff = selectedAttempt.score - prev.score;
+            if (diff > 0) deltaHtml = `<div style="text-align:center;font-size:12px;font-weight:700;color:var(--green);padding:4px;">↑ +${diff} from Attempt ${selectedAttempt.attempt - 1}</div>`;
+            else if (diff < 0) deltaHtml = `<div style="text-align:center;font-size:12px;font-weight:700;color:var(--red);padding:4px;">↓ ${diff} from Attempt ${selectedAttempt.attempt - 1}</div>`;
+            else deltaHtml = `<div style="text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:4px;">Same as Attempt ${selectedAttempt.attempt - 1}</div>`;
+          }
+        }
+
+        // Load selected attempt's answers into CBT.viewAns for question rendering
+        if (!CBT.viewAns) CBT.viewAns = {};
+        // Clear and populate with selected attempt's answers
+        CBT.viewAns = {};
+        selectedAttempt.answers.forEach((ans, idx) => {
+          if (ans !== null && ans !== undefined) CBT.viewAns[idx] = ans;
+        });
+
+        return `
+          <div style="margin:14px 0;">
+            <div style="font-size:13px;font-weight:800;color:var(--primary);margin-bottom:8px;">📜 Attempt History (${attempts.length} attempts)</div>
+            <div class="chips-row" style="margin-bottom:0;">${selectorBtns}</div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:13px;font-weight:700;">
+                  ${selectedAttempt.attempt === 1 ? '⭐ First Attempt' : `Attempt #${selectedAttempt.attempt}`}
+                </span>
+                <span style="font-size:11px;color:var(--muted);">${new Date(selectedAttempt.timestamp).toLocaleDateString('hi-IN')}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;">
+                <div><div style="font-size:18px;font-weight:900;color:var(--primary);">${selectedAttempt.score}</div><div style="font-size:9px;color:var(--muted);">Score</div></div>
+                <div><div style="font-size:18px;font-weight:900;color:var(--green);">${selectedAttempt.correct}</div><div style="font-size:9px;color:var(--muted);">Correct</div></div>
+                <div><div style="font-size:18px;font-weight:900;color:var(--red);">${selectedAttempt.wrong}</div><div style="font-size:9px;color:var(--muted);">Wrong</div></div>
+                <div><div style="font-size:18px;font-weight:900;color:var(--muted);">${selectedAttempt.skipped || 0}</div><div style="font-size:9px;color:var(--muted);">Skip</div></div>
+              </div>
+              ${deltaHtml}
+            </div>
+          </div>
+        `;
+      } catch(e) { return ''; }
+    }
+
+    // Helper: get effective answers (viewAttempt answers or current)
+    function getEffectiveAns(origIdx) {
+      if (CBT.viewAttempt && CBT.viewAns && CBT.viewAns[origIdx] !== undefined) {
+        return CBT.viewAns[origIdx];
+      }
+      return CBT.ans[origIdx];
     }
 
     function toggleSaveSingleQuestion(origIdx) {
@@ -4859,7 +4962,7 @@
       const maxScore = qs.filter((q) => q.a !== null && q.a !== undefined).length * CBT.posMarks;
       const acc = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
 
-      recordCompletedScore(CBT.testMeta.id, score, maxScore, acc);
+      recordCompletedScore(CBT.testMeta.id, score, maxScore, acc, correct, wrong);
       submitTestLeaderboardScore(CBT.testMeta.id, CBT.testMeta.title, score, acc);
       d1TrackAttempt(CBT.testMeta.id, CBT.testMeta.title, score, maxScore, acc, correct, wrong);
       CBT.stage = 'result';
