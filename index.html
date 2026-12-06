@@ -2775,12 +2775,23 @@
       const testPath = container.dataset.testpath;
       container.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">⏳ Questions load ho rahe hain...</div>';
       try {
-        // 1. First try in-memory cache (test was already played this session)
-        let payload = inMemoryData[testId];
-        // 2. Fallback: network fetch (longer timeout for large JSON)
+        let payload = null;
+        // 1. localStorage cache (saved when test was completed — no network needed)
+        try {
+          const cached = localStorage.getItem('tp_attempt_questions_' + testId);
+          if (cached) payload = JSON.parse(cached);
+        } catch {}
+        // 2. In-memory cache (test played this session)
+        if (!payload) payload = inMemoryData[testId];
+        // 3. Network fetch (last resort)
         if (!payload) {
           const rawText = await fetchTestContentWithFallback(testPath, 15000);
           payload = JSON.parse(rawText);
+          // Save to localStorage for next time
+          try {
+            const compact = { questions: payload.questions || [], diagrams: payload.diagrams || {}, title: payload.title || '' };
+            localStorage.setItem('tp_attempt_questions_' + testId, JSON.stringify(compact));
+          } catch {}
           inMemoryData[testId] = payload;
         }
         const p = getProgress();
@@ -4297,6 +4308,13 @@
         });
         // Keep attempts array bounded to last 20 to avoid localStorage bloat
         if (p[testId].attempts.length > 20) p[testId].attempts = p[testId].attempts.slice(-20);
+        // Save test questions to localStorage so attempt history never needs a network fetch
+        try {
+          if (typeof CBT !== 'undefined' && CBT && CBT.payload && CBT.payload.questions) {
+            const compact = { questions: CBT.payload.questions, diagrams: CBT.payload.diagrams || {}, title: CBT.payload.title || '' };
+            localStorage.setItem('tp_attempt_questions_' + testId, JSON.stringify(compact));
+          }
+        } catch (e) {}
       } catch (e) { /* attempt history must never break submit */ }
       saveProgress(p);
       updateStreak(true);
