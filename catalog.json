@@ -11,6 +11,118 @@
   },
   "exams": [
     {
+      "id": "UP_PGT",
+      "title": "UP-PGT",
+      "category": "Competitive Exam",
+      "icon": "📚",
+      "color": "#2563eb",
+      "description": "UP-PGT Subject-wise & Chapter Tests",
+      "subjects": [
+        {
+          "id": "UP_PGT_PHYSICS",
+          "title": "UP-PGT PHYSICS",
+          "icon": "📐",
+          "tests": [
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_test_01.json",
+              "type": "smart-json",
+              "title": "Up PGT Physics Test -01",
+              "fileName": "pgt_physics_test_01.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_test_01.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-06"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_test_02.json",
+              "type": "smart-json",
+              "title": "Up PGT Physics Test -02",
+              "fileName": "pgt_physics_test_02.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_test_02.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-06"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_test_03.json",
+              "type": "smart-json",
+              "title": "Up PGT Physics Test -03",
+              "fileName": "pgt_physics_test_03.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_test_03.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-06"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_test_04.json",
+              "type": "smart-json",
+              "title": "Up PGT Physics Test -04",
+              "fileName": "pgt_physics_test_04.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_test_04.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-06"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_test_05.json",
+              "type": "smart-json",
+              "title": "Up PGT Physics Test -05",
+              "fileName": "pgt_physics_test_05.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_test_05.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-06"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RRB_NTPC_Selection_Express_Mock",
+      "title": "RRB NTPC Selection Express Mock",
+      "category": "RRB NTPC Railway Exams",
+      "icon": "📚",
+      "color": "#2563eb",
+      "description": "RRB NTPC Selection Express Mock Subject-wise & Chapter Tests",
+      "subjects": [
+        {
+          "id": "Full_Mock_Selection_Express",
+          "title": "Full Mock Selection Express",
+          "icon": "🇮🇳",
+          "tests": [
+            {
+              "id": "RRB_NTPC_Selection_Express_Mock__Full_Mock_Selection_Express__ntpc_select_01.json",
+              "type": "smart-json",
+              "title": "Ntpc mock test -01",
+              "fileName": "ntpc_select_01.json",
+              "path": "tests/RRB_NTPC_Selection_Express_Mock/Full_Mock_Selection_Express/ntpc_select_01.json",
+              "questions": "100 Qs",
+              "duration": "100 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-05"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "Bpsc_Edutera_Pyqs",
       "title": "Bpsc Edutera Pyqs",
       "category": "State PCS /BPSC",
@@ -2529,5 +2641,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-04T21:54:15.941Z"
+  "updatedAt": "2026-12-06T09:33:21.227Z"
 }
