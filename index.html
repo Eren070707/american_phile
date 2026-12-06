@@ -2773,24 +2773,28 @@
       const container = document.getElementById('tpAttemptQuestions');
       if (!container) return;
       const testPath = container.dataset.testpath;
+      container.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">⏳ Questions load ho rahe hain...</div>';
       try {
         // 1. First try in-memory cache (test was already played this session)
         let payload = inMemoryData[testId];
-        // 2. Fallback: network fetch
+        // 2. Fallback: network fetch (longer timeout for large JSON)
         if (!payload) {
-          const rawText = await fetchTestContentWithFallback(testPath);
+          const rawText = await fetchTestContentWithFallback(testPath, 15000);
           payload = JSON.parse(rawText);
           inMemoryData[testId] = payload;
         }
         const p = getProgress();
         const data = p[testId];
-        if (!data || !data.attempts) return;
+        if (!data || !data.attempts) {
+          container.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Attempt data available nahi hai</div>';
+          return;
+        }
         const selectedAttemptNum = parseInt(localStorage.getItem('tp_selected_attempt_' + testId) || '0', 10);
         const attempt = data.attempts.find(a => a.attempt === selectedAttemptNum) || data.attempts[data.attempts.length - 1];
         const filter = localStorage.getItem('tp_attempt_filter_' + testId) || 'all';
         renderAttemptQuestionsData(payload, attempt, filter, testId);
       } catch(e) {
-        container.innerHTML = '<div style="text-align:center;color:var(--red);font-size:13px;padding:16px;">❌ Test data load nahi ho paya</div>';
+        container.innerHTML = '<div style="text-align:center;color:var(--red);font-size:13px;padding:16px;">❌ Test data load nahi ho paya.<br><br>⏳ Ek baar app ko refresh karke phir se dekhen.</div>';
       }
     }
 
@@ -4123,10 +4127,11 @@
       render();
     }
 
-    async function fetchTestContentWithFallback(relPath) {
+    async function fetchTestContentWithFallback(relPath, timeoutMs) {
+      const timeout = timeoutMs || 6000;
       // Layer 1: Local server / GitHub Pages static path
       try {
-        const res = await fetch(`./${relPath}?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetchWithTimeout(`./${relPath}?t=${Date.now()}`, { cache: 'no-store' }, timeout);
         if (res.ok) return await res.text();
       } catch {}
 

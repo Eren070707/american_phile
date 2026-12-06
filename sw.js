@@ -25,25 +25,29 @@ self.addEventListener('fetch', (event) => {
     return fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request));
   }
 
-  // Network-first with fast 3.5s fallback to cache so slow Indian mobile DNS/CDN never hangs first open
-  event.respondWith(
-    (async () => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
-      try {
-        const res = await fetch(event.request, { signal: controller.signal });
-        clearTimeout(timer);
-        if (res && res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+    // Network-first with adaptive timeout so slow Indian mobile DNS/CDN never hangs
+    // Large test JSON files (100-500KB) need more time than small assets
+    const isTestJson = pathname.endsWith('.json') && pathname.startsWith('/tests/');
+    const timeoutMs = isTestJson ? 15000 : 3500;
+    event.respondWith(
+      (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(event.request, { signal: controller.signal });
+          clearTimeout(timer);
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+          }
+          return res;
+        } catch (err) {
+          clearTimeout(timer);
+          const cached = await caches.match(event.request);
+          if (cached) return cached;
+          // Last resort: retry without timeout
+          try { return await fetch(event.request); } catch (e) { return new Response('Network error', { status: 503 }); }
         }
-        return res;
-      } catch (err) {
-        clearTimeout(timer);
-        const cached = await caches.match(event.request);
-        if (cached) return cached;
-        return fetch(event.request);
-      }
-    })()
-  );
+      })()
+    );
 });
