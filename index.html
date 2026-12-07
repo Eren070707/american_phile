@@ -2762,8 +2762,15 @@
       return a;
     }
 
+    function decodeHtmlEntities(str) {
+      const entities = { '&#x27;': "'", '&#39;': "'", '&apos;': "'", '&quot;': '"', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': ' ' };
+      return str.replace(/&#x[0-9a-fA-F]+;|&#[0-9]+;|&[a-zA-Z]+;/g, (m) => entities[m] || m);
+    }
+
     function renderRichText(t, imgs, diagramsMap) {
       t = String(t ?? '');
+      // Decode HTML entities (&#x27;, &amp;, &lt; etc.) so they display correctly
+      t = decodeHtmlEntities(t);
       // If text has no ⟦ markers but contains HTML tags, render directly as HTML
       // (source test player uses __HTML__ prefix for this — we strip it in parser)
       if (t.indexOf('⟦') < 0 && /<[a-z][\s\S]*>/i.test(t)) {
