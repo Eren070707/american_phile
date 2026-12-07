@@ -117,6 +117,19 @@
               "language": "Hindi / Eng",
               "isNew": true,
               "addedAt": "2026-12-07"
+            },
+            {
+              "id": "RRB_NTPC_Selection_Express_Mock__Full_Mock_Selection_Express__ntpc_full_mock_02.json",
+              "type": "smart-json",
+              "title": "Ntpc full mock test -02",
+              "fileName": "ntpc_full_mock_02.json",
+              "path": "tests/RRB_NTPC_Selection_Express_Mock/Full_Mock_Selection_Express/ntpc_full_mock_02.json",
+              "questions": "100 Qs",
+              "duration": "100 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-07"
             }
           ]
         }
@@ -2641,5 +2654,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-07T10:10:18.489Z"
+  "updatedAt": "2026-12-07T10:11:31.123Z"
 }
