@@ -2895,6 +2895,14 @@
       return arr.map((u) => (typeof u === 'string' && dpImages && dpImages[u] && typeof dpImages[u] === 'string') ? dpImages[u] : u);
     }
 
+    // Strip "__HTML__" prefix marker from text fields — the original test player uses
+    // this to signal "render as HTML". The mini app renders via renderBilingual*, so
+    // the prefix itself must be removed but the HTML tags stay (they're rendered).
+    function stripHtmlPrefix(val) {
+      if (typeof val !== 'string') return val;
+      return val.replace(/^__HTML__/, '');
+    }
+
     function parseAlloutHtmlData(htmlText, rawFileName) {
       const dpHi = extractJsJsonFromHtml(htmlText, 'DP_HI') || {};
       const dpImages = extractJsJsonFromHtml(htmlText, 'DP_IMAGES') || {};
@@ -2912,13 +2920,13 @@
             label: singleCfg.title || humanizeLabel(rawFileName.replace(/\.html?$/i, '')),
             questions: singleCfg.questions.map((sq, idx) => ({
               id: `q-${idx + 1}`,
-              q: sq.q || '',
-              qh: sq.qh || sq.q || '',
-              o: sq.o || sq.options || [],
-              oh: sq.oh || sq.o || sq.options || [],
+              q: stripHtmlPrefix(sq.q || ''),
+              qh: stripHtmlPrefix(sq.qh || sq.q || ''),
+              o: (sq.o || sq.options || []).map(v => stripHtmlPrefix(v)),
+              oh: (sq.oh || sq.o || sq.options || []).map(v => stripHtmlPrefix(v)),
               a: typeof sq.a === 'number' ? sq.a : sq.answer,
-              e: sq.e || sq.explanation || '',
-              eh: sq.eh || sq.e || sq.explanation || ''
+              e: stripHtmlPrefix(sq.e || sq.explanation || ''),
+              eh: stripHtmlPrefix(sq.eh || sq.e || sq.explanation || '')
             }))
           }];
         } else {
@@ -2929,13 +2937,13 @@
               label: humanizeLabel(rawFileName.replace(/\.html?$/i, '')),
               questions: singleQs.map((sq, idx) => ({
                 id: sq.id || `q-${idx + 1}`,
-                q: sq.q || sq.question || '',
-                qh: sq.qh || sq.q || sq.question || '',
-                o: sq.o || sq.options || [],
-                oh: sq.oh || sq.o || sq.options || [],
+                q: stripHtmlPrefix(sq.q || sq.question || ''),
+                qh: stripHtmlPrefix(sq.qh || sq.q || sq.question || ''),
+                o: (sq.o || sq.options || []).map(v => stripHtmlPrefix(v)),
+                oh: (sq.oh || sq.o || sq.options || []).map(v => stripHtmlPrefix(v)),
                 a: typeof sq.a === 'number' ? sq.a : sq.answer,
-                e: sq.e || sq.explanation || '',
-                eh: sq.eh || sq.e || sq.explanation || ''
+                e: stripHtmlPrefix(sq.e || sq.explanation || ''),
+                eh: stripHtmlPrefix(sq.eh || sq.e || sq.explanation || '')
               }))
             }];
           }
@@ -2956,6 +2964,13 @@
       const items = tests.map((t, idx) => {
         const questions = (t.questions || []).map((q) => {
           const copy = { ...q };
+          // Strip __HTML__ prefix from all text fields
+          if (typeof copy.q === 'string') copy.q = stripHtmlPrefix(copy.q);
+          if (typeof copy.qh === 'string') copy.qh = stripHtmlPrefix(copy.qh);
+          if (typeof copy.e === 'string') copy.e = stripHtmlPrefix(copy.e);
+          if (typeof copy.eh === 'string') copy.eh = stripHtmlPrefix(copy.eh);
+          if (Array.isArray(copy.o)) copy.o = copy.o.map(v => stripHtmlPrefix(v));
+          if (Array.isArray(copy.oh)) copy.oh = copy.oh.map(v => stripHtmlPrefix(v));
           if (copy.id && dpHi[copy.id]) {
             const h = dpHi[copy.id];
             if (!copy.qh && h.q) copy.qh = h.q;
