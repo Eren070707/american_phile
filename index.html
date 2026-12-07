@@ -3785,7 +3785,6 @@
             <button class="done-toggle ${isDone ? 'is-done' : ''}" onclick="toggleComplete('${escapeHtml(test.id)}')">
               ${isDone ? '✅ Completed' : '○ Mark Done'}
             </button>
-
             <button class="start-btn" onclick="launchTest('${escapeHtml(test.id)}')">
               ${isDone ? 'Re-attempt ↻' : 'Start Test ▶'}
             </button>
@@ -3921,11 +3920,10 @@
       render();
     }
 
-    async function fetchTestContentWithFallback(relPath, timeoutMs) {
-      const timeout = timeoutMs || 6000;
+    async function fetchTestContentWithFallback(relPath) {
       // Layer 1: Local server / GitHub Pages static path
       try {
-        const res = await fetchWithTimeout(`./${relPath}?t=${Date.now()}`, { cache: 'no-store' }, timeout);
+        const res = await fetch(`./${relPath}?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) return await res.text();
       } catch {}
 
@@ -3988,11 +3986,6 @@
             const rawText = await fetchTestContentWithFallback(found.test.path);
             payload = JSON.parse(rawText);
             inMemoryData[testId] = payload;
-            // Save to localStorage so attempt history can access it without network fetch
-            try {
-              const compact = { questions: payload.questions || [], diagrams: payload.diagrams || {}, title: payload.title || '' };
-              localStorage.setItem('tp_attempt_questions_' + testId, JSON.stringify(compact));
-            } catch {}
           }
           openNativeCbtEngine(found.exam, found.subject, found.test, payload);
         } catch (err) {
@@ -4065,45 +4058,28 @@
           p[testId].accuracy = accuracy;
         }
       }
-      // Attempt history (additive — wrapped in try-catch so it never breaks submit)
-      try {
-        if (typeof correct === 'number') p[testId].correct = correct;
-        if (typeof wrong === 'number') p[testId].wrong = wrong;
-        if (typeof skipped === 'number') p[testId].skipped = skipped;
-        const attemptNum = (p[testId].attemptCount || 0) + 1;
-        p[testId].attemptCount = attemptNum;
-        if (!p[testId].attempts) p[testId].attempts = [];
-        // Store answers snapshot as array indexed by question position (null for skipped)
-        let ansSnapshot = [];
-        if (typeof CBT !== 'undefined' && CBT && CBT.ans && CBT.payload && CBT.payload.questions) {
-          const totalQs = CBT.payload.questions.length;
-          ansSnapshot = new Array(totalQs).fill(null);
-          Object.keys(CBT.ans).forEach(idx => {
-            const numIdx = parseInt(idx, 10);
-            if (!isNaN(numIdx) && numIdx < totalQs) ansSnapshot[numIdx] = CBT.ans[idx];
-          });
-        }
-        p[testId].attempts.push({
-          attempt: attemptNum,
-          correct: correct || 0,
-          wrong: wrong || 0,
-          skipped: skipped || 0,
-          score: score,
-          maxScore: maxScore,
-          accuracy: accuracy,
-          timestamp: Date.now(),
-          answers: ansSnapshot
-        });
-        // Keep attempts array bounded to last 20 to avoid localStorage bloat
-        if (p[testId].attempts.length > 20) p[testId].attempts = p[testId].attempts.slice(-20);
-        // Save test questions to localStorage so attempt history never needs a network fetch
-        try {
-          if (typeof CBT !== 'undefined' && CBT && CBT.payload && CBT.payload.questions) {
-            const compact = { questions: CBT.payload.questions, diagrams: CBT.payload.diagrams || {}, title: CBT.payload.title || '' };
-            localStorage.setItem('tp_attempt_questions_' + testId, JSON.stringify(compact));
-          }
-        } catch (e) {}
-      } catch (e) { /* attempt history must never break submit */ }
+      // Attempt history (additive — does not affect existing fields)
+      if (typeof correct === 'number') p[testId].correct = correct;
+      if (typeof wrong === 'number') p[testId].wrong = wrong;
+      if (typeof skipped === 'number') p[testId].skipped = skipped;
+      const attemptNum = (p[testId].attemptCount || 0) + 1;
+      p[testId].attemptCount = attemptNum;
+      if (!p[testId].attempts) p[testId].attempts = [];
+      // Store answers snapshot (array of selected option idx or null for skipped)
+      const ansSnapshot = (typeof CBT !== 'undefined' && CBT && CBT.ans) ? CBT.ans.map(a => (a === undefined ? null : a)) : [];
+      p[testId].attempts.push({
+        attempt: attemptNum,
+        correct: correct || 0,
+        wrong: wrong || 0,
+        skipped: skipped || 0,
+        score: score,
+        maxScore: maxScore,
+        accuracy: accuracy,
+        timestamp: Date.now(),
+        answers: ansSnapshot
+      });
+      // Keep attempts array bounded to last 20 to avoid localStorage bloat
+      if (p[testId].attempts.length > 20) p[testId].attempts = p[testId].attempts.slice(-20);
       saveProgress(p);
       updateStreak(true);
       try { submitLeaderboardScore(); } catch (e) {}
@@ -4433,7 +4409,6 @@
         curPos: 0,
         secondsLeft: 0,
         viewAttempt: null,        // attempt number currently being analyzed (null = current)
-        viewAns: {},              // answers of the attempt being viewed
         totalSeconds: 0,
         timerId: null,
         solFilter: 'all',
