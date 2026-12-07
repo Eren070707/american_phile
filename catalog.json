@@ -11,36 +11,6 @@
   },
   "exams": [
     {
-      "id": "Abc",
-      "title": "Abc",
-      "category": "Competitive Exam",
-      "icon": "📚",
-      "color": "#2563eb",
-      "description": "Abc Subject-wise & Chapter Tests",
-      "subjects": [
-        {
-          "id": "Abc",
-          "title": "Abc",
-          "icon": "📘",
-          "tests": [
-            {
-              "id": "Abc__Abc__tgt_science_mock_06.json",
-              "type": "smart-json",
-              "title": "TGT Science full mock test -06",
-              "fileName": "tgt_science_mock_06.json",
-              "path": "tests/Abc/Abc/tgt_science_mock_06.json",
-              "questions": "120 Qs",
-              "duration": "120 Min",
-              "marks": "",
-              "language": "Hindi / Eng",
-              "isNew": true,
-              "addedAt": "2026-12-07"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "UP_PGT",
       "title": "UP-PGT",
       "category": "Competitive Exam",
@@ -2684,5 +2654,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-07T19:58:10.482Z"
+  "updatedAt": "2026-12-07T19:59:43.971Z"
 }
