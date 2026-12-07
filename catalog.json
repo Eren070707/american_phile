@@ -87,19 +87,6 @@
               "language": "Hindi / Eng",
               "isNew": true,
               "addedAt": "2026-12-06"
-            },
-            {
-              "id": "UP_PGT__UP_PGT_PHYSICS__UP_PGT_Physics_2021_Official_Paper_wamphire.html",
-              "type": "html",
-              "title": "UP PGT (Physics) 2021 Official Paper",
-              "fileName": "UP_PGT_Physics_2021_Official_Paper_wamphire.html",
-              "path": "tests/UP_PGT/UP_PGT_PHYSICS/UP_PGT_Physics_2021_Official_Paper_wamphire.html",
-              "questions": "",
-              "duration": "",
-              "marks": "",
-              "language": "Hindi / Eng",
-              "isNew": true,
-              "addedAt": "2026-12-07"
             }
           ]
         }
@@ -2654,5 +2641,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-07T09:45:49.172Z"
+  "updatedAt": "2026-12-07T09:47:04.142Z"
 }
