@@ -2764,6 +2764,13 @@
 
     function renderRichText(t, imgs, diagramsMap) {
       t = String(t ?? '');
+      // If text has no ⟦ markers but contains HTML tags, render directly as HTML
+      // (source test player uses __HTML__ prefix for this — we strip it in parser)
+      if (t.indexOf('⟦') < 0 && /<[a-z][\s\S]*>/i.test(t)) {
+        const imgTag2 = (u) => `<img src="${u}" alt="" onclick="openZoomModal(this.src)" />`;
+        return t.replace(/\n/g, '<br>') +
+          (Array.isArray(imgs) ? imgs.map((u, n) => imgTag2(u)).join('') : '');
+      }
       const used = new Set();
       const diags = diagramsMap || {};
       const imgTag = (u) => `<img src="${u}" alt="" onclick="openZoomModal(this.src)" />`;
@@ -2895,6 +2902,14 @@
       return arr.map((u) => (typeof u === 'string' && dpImages && dpImages[u] && typeof dpImages[u] === 'string') ? dpImages[u] : u);
     }
 
+    // Strip "__HTML__" prefix marker — the source HTML test player uses this to signal
+    // "render as HTML". The mini app renders via renderRichText, so strip the prefix
+    // but keep the HTML tags (they get rendered properly).
+    function stripHtmlPrefix(val) {
+      if (typeof val !== 'string') return val;
+      return val.replace(/^__HTML__/, '');
+    }
+
     function parseAlloutHtmlData(htmlText, rawFileName) {
       const dpHi = extractJsJsonFromHtml(htmlText, 'DP_HI') || {};
       const dpImages = extractJsJsonFromHtml(htmlText, 'DP_IMAGES') || {};
@@ -2956,6 +2971,13 @@
       const items = tests.map((t, idx) => {
         const questions = (t.questions || []).map((q) => {
           const copy = { ...q };
+          // Strip __HTML__ prefix from all text fields
+          if (typeof copy.q === 'string') copy.q = stripHtmlPrefix(copy.q);
+          if (typeof copy.qh === 'string') copy.qh = stripHtmlPrefix(copy.qh);
+          if (typeof copy.e === 'string') copy.e = stripHtmlPrefix(copy.e);
+          if (typeof copy.eh === 'string') copy.eh = stripHtmlPrefix(copy.eh);
+          if (Array.isArray(copy.o)) copy.o = copy.o.map(v => stripHtmlPrefix(v));
+          if (Array.isArray(copy.oh)) copy.oh = copy.oh.map(v => stripHtmlPrefix(v));
           if (copy.id && dpHi[copy.id]) {
             const h = dpHi[copy.id];
             if (!copy.qh && h.q) copy.qh = h.q;
