@@ -87,6 +87,71 @@
               "language": "Hindi / Eng",
               "isNew": true,
               "addedAt": "2026-12-06"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_full_mock_06.json",
+              "type": "smart-json",
+              "title": "up pgt physics Full mock -06",
+              "fileName": "pgt_physics_full_mock_06.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_full_mock_06.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-08"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_full_mock_07.json",
+              "type": "smart-json",
+              "title": "up pgt physics Full mock -07",
+              "fileName": "pgt_physics_full_mock_07.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_full_mock_07.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-08"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_full_mock_08.json",
+              "type": "smart-json",
+              "title": "up pgt physics Full mock -08",
+              "fileName": "pgt_physics_full_mock_08.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_full_mock_08.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-08"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_full_mock_09.json",
+              "type": "smart-json",
+              "title": "up pgt physics Full mock -09",
+              "fileName": "pgt_physics_full_mock_09.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_full_mock_09.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-08"
+            },
+            {
+              "id": "UP_PGT__UP_PGT_PHYSICS__pgt_physics_full_mock_10.json",
+              "type": "smart-json",
+              "title": "up pgt physics Full mock -10",
+              "fileName": "pgt_physics_full_mock_10.json",
+              "path": "tests/UP_PGT/UP_PGT_PHYSICS/pgt_physics_full_mock_10.json",
+              "questions": "120 Qs",
+              "duration": "120 Min",
+              "marks": "",
+              "language": "Hindi / Eng",
+              "isNew": true,
+              "addedAt": "2026-12-08"
             }
           ]
         }
@@ -2654,5 +2719,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-07T19:59:43.971Z"
+  "updatedAt": "2026-12-08T09:51:34.306Z"
 }
